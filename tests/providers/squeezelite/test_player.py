@@ -1332,7 +1332,7 @@ async def test_play_or_pause_passed_on_by_the_device_goes_to_its_player(
     "data",
     [
         {"type": "knob", "timestamp": 1, "position": 5, "sync": 0},
-        {"type": "butn", "timestamp": 1, "button": ButtonCode.PRESET_1},
+        {"type": "butn", "timestamp": 1, "button": ButtonCode.ADD},
         {"type": "ir", "timestamp": 1, "code": RemoteCode.FORWARD},
     ],
 )
@@ -1354,6 +1354,84 @@ async def test_other_buttons_of_the_device_do_nothing(
     mass.players.cmd_play.assert_not_called()
     mass.players.cmd_play_pause.assert_not_called()
     assert "Exception in task" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("button", "command"),
+    [
+        (ButtonCode.FORWARD, "cmd_next_track"),
+        (ButtonCode.REWIND, "cmd_previous_track"),
+    ],
+)
+@pytest.mark.parametrize(("target", "skipped"), [("living_room", "living_room"), (None, "kitchen")])
+async def test_a_skip_button_of_the_device_skips_on_its_player(
+    button: ButtonCode, command: str, target: str | None, skipped: str
+) -> None:
+    """The skip buttons skip on the player, or on the leader of the group it plays for."""
+    player, bridge = _player_with_bridge()
+    mass = cast("MagicMock", player.mass)
+    player._player = MagicMock(player_id="kitchen")
+    bridge.transport_command_target.return_value = target
+    mass.players.cmd_next_track = AsyncMock()
+    mass.players.cmd_previous_track = AsyncMock()
+
+    await player._handle_player_button_event(
+        _button_event({"type": "butn", "timestamp": 1, "button": button})
+    )
+
+    getattr(mass.players, command).assert_awaited_once_with(skipped)
+    other = "cmd_previous_track" if command == "cmd_next_track" else "cmd_next_track"
+    getattr(mass.players, other).assert_not_called()
+
+
+def _player_with_presets(presets: dict[str, str]) -> tuple[SqueezelitePlayer, MagicMock]:
+    """
+    Return a player without a Sendspin bridge that has presets set.
+
+    :param presets: The uri of each preset that is set, by its config key.
+    """
+    player, mass = _player_with_mocked_mass()
+    player._player = MagicMock(player_id="kitchen")
+    player.logger = MagicMock()
+    player.sendspin_bridge = None
+    mass.config.get_protocol_value.side_effect = lambda _protocol_id, key, default=None: (
+        presets.get(key, default)
+    )
+    mass.player_queues.play_media = AsyncMock()
+    return player, mass
+
+
+@pytest.mark.parametrize("number", range(1, 7))
+async def test_a_preset_button_of_the_device_plays_its_preset(number: int) -> None:
+    """Each preset button plays the preset of its own number."""
+    player, mass = _player_with_presets(
+        {f"preset_{n}": f"library://radio/{n}" for n in range(1, 11)}
+    )
+
+    await player._handle_player_button_event(
+        _button_event({"type": "butn", "timestamp": 1, "button": ButtonCode[f"PRESET_{number}"]})
+    )
+
+    mass.player_queues.get_active_queue.assert_called_once_with("kitchen")
+    mass.player_queues.play_media.assert_awaited_once_with(
+        mass.player_queues.get_active_queue.return_value.queue_id, f"library://radio/{number}"
+    )
+
+
+async def test_a_preset_that_is_not_set_leaves_the_others_on_their_buttons() -> None:
+    """The button of an empty preset does nothing, the presets after it still play."""
+    player, mass = _player_with_presets({"preset_3": "library://radio/3"})
+
+    await player._handle_player_button_event(
+        _button_event({"type": "butn", "timestamp": 1, "button": ButtonCode.PRESET_1})
+    )
+    mass.player_queues.play_media.assert_not_called()
+
+    await player._handle_player_button_event(
+        _button_event({"type": "butn", "timestamp": 1, "button": ButtonCode.PRESET_3})
+    )
+    mass.player_queues.play_media.assert_awaited_once()
+    assert mass.player_queues.play_media.call_args.args[1] == "library://radio/3"
 
 
 async def test_a_play_from_the_device_that_fails_is_logged() -> None:

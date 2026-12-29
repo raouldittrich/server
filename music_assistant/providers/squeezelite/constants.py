@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from aioslimproto.models import ButtonCode
 from aioslimproto.models import PlayerState as SlimPlayerState
 from aioslimproto.models import VisualisationType as SlimVisualisationType
 from music_assistant_models.config_entries import ConfigEntry, ConfigValueOption
@@ -42,6 +43,16 @@ STATE_MAP = {
     SlimPlayerState.PAUSED: PlaybackState.PAUSED,
     SlimPlayerState.PLAYING: PlaybackState.PLAYING,
     SlimPlayerState.STOPPED: PlaybackState.IDLE,
+}
+
+# The preset buttons of a device, by the number of the preset they play.
+PRESET_BY_BUTTON = {
+    ButtonCode.PRESET_1: 1,
+    ButtonCode.PRESET_2: 2,
+    ButtonCode.PRESET_3: 3,
+    ButtonCode.PRESET_4: 4,
+    ButtonCode.PRESET_5: 5,
+    ButtonCode.PRESET_6: 6,
 }
 
 REPEATMODE_MAP = {RepeatMode.OFF: 0, RepeatMode.ONE: 1, RepeatMode.ALL: 2}

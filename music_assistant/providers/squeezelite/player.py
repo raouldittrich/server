@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from functools import partial
 from typing import TYPE_CHECKING, cast
 
 from aioslimproto.models import ButtonCode, RemoteCode, SlimEvent
@@ -50,6 +51,7 @@ from .constants import (
     LOGITECH_FIRMWARE_DEVICE_TYPES,
     LOW_SAMPLE_RATES,
     PLAYER_ARTWORK_SIZE,
+    PRESET_BY_BUTTON,
     REPEATMODE_BY_LMS_VALUE,
     REPEATMODE_MAP,
     SAMPLE_RATES,
@@ -650,7 +652,8 @@ class SqueezelitePlayer(PlayerProtocol):
 
         aioslimproto passes play and pause on when the device can not act on them itself,
         such as on a stopped device: play starts playback on the player and pause toggles
-        it, which reaches the group that owns its playback. Other buttons are ignored.
+        it, which reaches the group that owns its playback. The skip buttons go to the next or
+        previous track and a preset button plays its preset. Other buttons are ignored.
 
         :param event: The button event of the device.
         """
@@ -665,6 +668,12 @@ class SqueezelitePlayer(PlayerProtocol):
                 "code": RemoteCode.PAUSE,
             }:
                 command = self.mass.players.cmd_play_pause
+            case {"type": "butn", "button": ButtonCode.FORWARD}:
+                command = self.mass.players.cmd_next_track
+            case {"type": "butn", "button": ButtonCode.REWIND}:
+                command = self.mass.players.cmd_previous_track
+            case {"type": "butn", "button": button} if button in PRESET_BY_BUTTON:
+                command = partial(self._play_preset, PRESET_BY_BUTTON[button])
             case _:
                 return
         if not (player_id := self._transport_command_player_id()):
@@ -672,9 +681,24 @@ class SqueezelitePlayer(PlayerProtocol):
         try:
             await command(player_id)
         except MusicAssistantError as err:
-            self.logger.warning(
-                "Failed to handle the play or pause button of %s: %s", self.display_name, err
-            )
+            self.logger.warning("Failed to handle a button of %s: %s", self.display_name, err)
+
+    async def _play_preset(self, preset_number: int, player_id: str) -> None:
+        """
+        Play the item the user assigned to a preset, if any.
+
+        :param preset_number: The number of the preset, from 1.
+        :param player_id: The id of the player to play it on.
+        """
+        # read from the config: the presets of the client end at the first one that is not set
+        preset_uri = self.mass.config.get_protocol_value(
+            self.protocol_id, f"preset_{preset_number}"
+        )
+        if not preset_uri:
+            self.logger.debug("Preset %s of %s is not set", preset_number, self.display_name)
+            return
+        if queue := self.mass.player_queues.get_active_queue(player_id):
+            await self.mass.player_queues.play_media(queue.queue_id, cast("str", preset_uri))
 
     def _active_queue(self) -> PlayerQueue | None:
         """Return the queue the player plays and its buttons act on."""
