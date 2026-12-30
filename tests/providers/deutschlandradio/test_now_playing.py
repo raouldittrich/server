@@ -1,11 +1,11 @@
-"""Test what the Deutschlandfunk provider shows as playing on a station."""
+"""Test what the Deutschlandradio provider shows as playing on a station."""
 
 from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
 
-from music_assistant.providers.deutschlandfunk.now_playing import (
+from music_assistant.providers.deutschlandradio.now_playing import (
     MAX_UPDATE_INTERVAL,
     MIN_UPDATE_INTERVAL,
     next_update_interval,

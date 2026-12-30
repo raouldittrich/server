@@ -1,4 +1,4 @@
-"""Constants for the Deutschlandfunk provider."""
+"""Constants for the Deutschlandradio provider."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Test the Deutschlandfunk provider in a running server, with recorded-style answers."""
+"""Test the Deutschlandradio provider in a running server, with recorded-style answers."""
 
 from __future__ import annotations
 
@@ -18,9 +18,9 @@ from music_assistant_models.streamdetails import StreamMetadata
 
 from music_assistant.helpers.datetime import utc
 from music_assistant.mass import MusicAssistant
-from music_assistant.providers.deutschlandfunk.constants import STATIONS
-from music_assistant.providers.deutschlandfunk.now_playing import MAX_UPDATE_INTERVAL
-from music_assistant.providers.deutschlandfunk.provider import DeutschlandfunkProvider
+from music_assistant.providers.deutschlandradio.constants import STATIONS
+from music_assistant.providers.deutschlandradio.now_playing import MAX_UPDATE_INTERVAL
+from music_assistant.providers.deutschlandradio.provider import DeutschlandradioProvider
 
 FEED_URL = "https://www.deutschlandfunk.de/podcast-104.xml"
 NEW_FEED_URL = "https://www.deutschlandfunk.de/ganz-neu-100.xml"
@@ -81,17 +81,17 @@ def web(mass: MusicAssistant, monkeypatch: pytest.MonkeyPatch) -> _Web:
 
 
 @pytest.fixture
-async def provider(mass: MusicAssistant, web: _Web) -> DeutschlandfunkProvider:
+async def provider(mass: MusicAssistant, web: _Web) -> DeutschlandradioProvider:
     """Return the provider, set up the way the user interface does it."""
-    step = await mass.config.setup_provider("deutschlandfunk")
+    step = await mass.config.setup_provider("deutschlandradio")
     assert step.result is not None
     loaded = mass.get_provider(step.result["instance_id"])
-    assert isinstance(loaded, DeutschlandfunkProvider)
+    assert isinstance(loaded, DeutschlandradioProvider)
     web.requests.clear()
     return loaded
 
 
-async def test_browse(provider: DeutschlandfunkProvider, web: _Web) -> None:
+async def test_browse(provider: DeutschlandradioProvider, web: _Web) -> None:
     """The root lists the stations; a station its radio, then its podcasts, page first."""
     web.answers[STATIONS["dlf"].podcasts_url] = (200, PAGE)
     folders = await provider.browse(f"{provider.instance_id}://")
@@ -119,7 +119,7 @@ async def test_browse(provider: DeutschlandfunkProvider, web: _Web) -> None:
 
 @pytest.mark.parametrize("answer", [(503, ""), (200, "<p>new layout</p>")])
 async def test_browse_without_the_website(
-    provider: DeutschlandfunkProvider, web: _Web, answer: tuple[int, str]
+    provider: DeutschlandradioProvider, web: _Web, answer: tuple[int, str]
 ) -> None:
     """The bundled podcasts serve while the page fails, without asking again each time."""
     web.answers[STATIONS["kultur"].podcasts_url] = answer
@@ -129,7 +129,7 @@ async def test_browse_without_the_website(
     assert web.requests == [STATIONS["kultur"].podcasts_url]
 
 
-async def test_search(provider: DeutschlandfunkProvider) -> None:
+async def test_search(provider: DeutschlandradioProvider) -> None:
     """All words have to match, and a podcast of two stations is found once."""
     found = await provider.search("nova FUNK", [MediaType.RADIO, MediaType.PODCAST])
     assert [radio.item_id for radio in found.radio] == ["nova"]
@@ -138,7 +138,7 @@ async def test_search(provider: DeutschlandfunkProvider) -> None:
     assert not (await provider.search("  ", [MediaType.PODCAST])).podcasts
 
 
-async def test_podcast_and_episodes(provider: DeutschlandfunkProvider, web: _Web) -> None:
+async def test_podcast_and_episodes(provider: DeutschlandradioProvider, web: _Web) -> None:
     """A podcast lists its episodes newest first, and each of them can be found and played."""
     web.answers[FEED_URL] = (200, FEED)
     podcast = await provider.get_podcast(FEED_URL)
@@ -163,7 +163,7 @@ async def test_podcast_and_episodes(provider: DeutschlandfunkProvider, web: _Web
 
 
 async def test_foreign_feed_is_never_requested(
-    provider: DeutschlandfunkProvider, web: _Web
+    provider: DeutschlandradioProvider, web: _Web
 ) -> None:
     """An id with another address is refused."""
     with pytest.raises(MediaNotFoundError):
@@ -172,7 +172,7 @@ async def test_foreign_feed_is_never_requested(
 
 
 async def test_library_sync_keeps_a_podcast_whose_feed_fails(
-    mass: MusicAssistant, provider: DeutschlandfunkProvider, web: _Web
+    mass: MusicAssistant, provider: DeutschlandradioProvider, web: _Web
 ) -> None:
     """The sync refreshes the podcasts in the library, and drops none on an outage."""
     web.answers[FEED_URL] = (200, FEED)
@@ -182,7 +182,7 @@ async def test_library_sync_keeps_a_podcast_whose_feed_fails(
     assert [item.item_id async for item in provider.get_library_podcasts()] == [FEED_URL]
 
 
-async def test_radio_stream(mass: MusicAssistant, provider: DeutschlandfunkProvider) -> None:
+async def test_radio_stream(mass: MusicAssistant, provider: DeutschlandradioProvider) -> None:
     """A station streams in the format from the settings."""
     details = await provider.get_stream_details("nova", MediaType.RADIO)
     assert details.path == "https://st03.sslstream.dlf.de/dlf/03/high/aac/stream.aac"
@@ -203,7 +203,7 @@ async def test_radio_stream(mass: MusicAssistant, provider: DeutschlandfunkProvi
 
 
 async def test_song_on_display_gets_a_cover_once(
-    mass: MusicAssistant, provider: DeutschlandfunkProvider
+    mass: MusicAssistant, provider: DeutschlandradioProvider
 ) -> None:
     """A song shows at once and its cover follows; a repeat or a failure keeps both."""
     now = utc()

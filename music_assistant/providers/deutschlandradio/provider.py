@@ -1,4 +1,4 @@
-"""Deutschlandfunk Music Provider for Music Assistant."""
+"""Deutschlandradio Music Provider for Music Assistant."""
 
 from __future__ import annotations
 
@@ -84,10 +84,10 @@ from .now_playing import (
 )
 
 # the item on display, kept with the stream so a repeat does not replace a found cover
-SHOWN_KEY = "deutschlandfunk_shown"
+SHOWN_KEY = "deutschlandradio_shown"
 
 
-class DeutschlandfunkProvider(MusicProvider):
+class DeutschlandradioProvider(MusicProvider):
     """Radio and podcasts of Deutschlandfunk, Deutschlandfunk Kultur and Deutschlandfunk Nova."""
 
     # for the websites and feeds of the stations
@@ -358,7 +358,7 @@ class DeutschlandfunkProvider(MusicProvider):
         :param refresh: Whether to read the feed again instead of using the cached one.
         """
         if not is_feed_url(feed_url):
-            raise MediaNotFoundError(f"Not a podcast of Deutschlandfunk: {feed_url}")
+            raise MediaNotFoundError(f"Not a podcast of Deutschlandradio: {feed_url}")
         get_feed = refresh_cached_podcast if refresh else get_cached_podcast
         async with self._throttler.acquire():
             return await get_feed(
@@ -402,7 +402,7 @@ class DeutschlandfunkProvider(MusicProvider):
             # does not hold up the title
             self.mass.create_task(
                 self._show_found_cover(stream_details, on_air.key, shown),
-                task_name="deutschlandfunk_radio_cover",
+                task_name="deutschlandradio_radio_cover",
             )
 
     async def _show_found_cover(

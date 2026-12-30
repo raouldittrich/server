@@ -1,4 +1,4 @@
-"""Deutschlandfunk Music Provider for Music Assistant."""
+"""Deutschlandradio Music Provider for Music Assistant."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from music_assistant_models.enums import ProviderFeature
 
-from .provider import DeutschlandfunkProvider
+from .provider import DeutschlandradioProvider
 
 if TYPE_CHECKING:
     from music_assistant_models.config_entries import ProviderConfig
@@ -27,4 +27,4 @@ async def setup(
     mass: MusicAssistant, manifest: ProviderManifest, config: ProviderConfig
 ) -> ProviderInstanceType:
     """Initialize provider(instance) with given configuration."""
-    return DeutschlandfunkProvider(mass, manifest, config, SUPPORTED_FEATURES)
+    return DeutschlandradioProvider(mass, manifest, config, SUPPORTED_FEATURES)

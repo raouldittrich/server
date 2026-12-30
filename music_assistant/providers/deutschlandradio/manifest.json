@@ -1,0 +1,12 @@
+{
+  "type": "music",
+  "domain": "deutschlandradio",
+  "stage": "alpha",
+  "name": "Deutschlandradio",
+  "description": "Listen to the live radio and all podcasts of Deutschlandradio: Deutschlandfunk, Deutschlandfunk Kultur and Deutschlandfunk Nova.",
+  "codeowners": ["@raouldittrich"],
+  "provides": ["radio", "podcast"],
+  "requirements": [],
+  "documentation": "https://music-assistant.io/music-providers/deutschlandradio/",
+  "multi_instance": false
+}

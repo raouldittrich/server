@@ -1,13 +1,13 @@
-"""Test reading the podcast pages of the Deutschlandfunk stations."""
+"""Test reading the podcast pages of the Deutschlandradio stations."""
 
-from music_assistant.providers.deutschlandfunk.catalog import (
+from music_assistant.providers.deutschlandradio.catalog import (
     CatalogEntry,
     is_feed_url,
     load_bundled_catalog,
     merge_entries,
     parse_podcasts_page,
 )
-from music_assistant.providers.deutschlandfunk.constants import STATIONS
+from music_assistant.providers.deutschlandradio.constants import STATIONS
 
 DLF_URL = STATIONS["dlf"].podcasts_url
 NOVA_URL = STATIONS["nova"].podcasts_url

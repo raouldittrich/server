@@ -1,6 +1,7 @@
-# Deutschlandfunk provider
+# Deutschlandradio provider
 
-Live radio and podcasts of Deutschlandfunk, Deutschlandfunk Kultur and Deutschlandfunk Nova.
+Live radio and podcasts of the three stations of Deutschlandradio: Deutschlandfunk, Deutschlandfunk
+Kultur and Deutschlandfunk Nova.
 There is no account and no official API; everything comes from public pages and feeds.
 
 ## Why not only ARD Sounds
