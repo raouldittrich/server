@@ -1,0 +1,680 @@
+{
+  "dlf": [
+    {
+      "name": "Der Tag",
+      "feed_url": "https://www.deutschlandfunk.de/podcast-104.xml"
+    },
+    {
+      "name": "Die Klimafrage",
+      "feed_url": "https://www.deutschlandfunk.de/die-klimafrage-100.xml"
+    },
+    {
+      "name": "Deutschlandfunk aktuell",
+      "feed_url": "https://www.deutschlandfunk.de/informationen-am-morgen-102.xml"
+    },
+    {
+      "name": "Die OpenAI Story",
+      "feed_url": "https://www.deutschlandfunk.de/die-peter-thiel-story-100.xml"
+    },
+    {
+      "name": "Amerika verstehen. Mit Volker Depkat",
+      "feed_url": "https://www.deutschlandfunk.de/amerika-verstehen-mit-volker-depkat-100.xml"
+    },
+    {
+      "name": "Die Lieblingsschülerin",
+      "feed_url": "https://www.deutschlandfunk.de/die-lieblingsschuelerin-100.xml"
+    },
+    {
+      "name": "Fit mit Fakten - Der Gesundheitspodcast",
+      "feed_url": "https://www.deutschlandfunk.de/fit-mit-fakten-der-gesundheitspodcast-100.xml"
+    },
+    {
+      "name": "Tech Bro Topia",
+      "feed_url": "https://www.deutschlandfunk.de/tech-bro-topia-104.xml"
+    },
+    {
+      "name": "Hologrammatica",
+      "feed_url": "https://www.deutschlandfunk.de/hologrammatica-100.xml"
+    },
+    {
+      "name": "1001 Nacht",
+      "feed_url": "https://www.deutschlandfunk.de/1001-nacht-100.xml"
+    },
+    {
+      "name": "Tatort Kunst",
+      "feed_url": "https://www.deutschlandfunk.de/tatort-kunst-102.xml"
+    },
+    {
+      "name": "Deep Science",
+      "feed_url": "https://www.deutschlandfunk.de/podcast-deep-science-100.xml"
+    },
+    {
+      "name": "Crashkurs - Wirtschaft trifft Geschichte",
+      "feed_url": "https://www.deutschlandfunk.de/crashkurs-100.xml"
+    },
+    {
+      "name": "Der Politikpodcast",
+      "feed_url": "https://www.deutschlandfunk.de/podcast-106.xml"
+    },
+    {
+      "name": "Der Rest ist Geschichte",
+      "feed_url": "https://www.deutschlandfunk.de/deutschlandfunk-der-rest-ist-geschichte-100.xml"
+    },
+    {
+      "name": "Dark Agent - Im Netz der Geheimdienste",
+      "feed_url": "https://www.deutschlandfunk.de/dark-avenger-100.xml"
+    },
+    {
+      "name": "KI verstehen",
+      "feed_url": "https://www.deutschlandfunk.de/ki-verstehen-102.xml"
+    },
+    {
+      "name": "Behind The Games - Wer den Sport kontrolliert",
+      "feed_url": "https://www.deutschlandfunk.de/behind-the-games-100.xml"
+    },
+    {
+      "name": "Who Killed Tupper - Aufstieg und Fall einer Dose",
+      "feed_url": "https://www.deutschlandfunk.de/who-killed-tupper-100.xml"
+    },
+    {
+      "name": "German Dreams",
+      "feed_url": "https://www.deutschlandfunk.de/german-dreams-104.xml"
+    },
+    {
+      "name": "Zufälle gibt's",
+      "feed_url": "https://www.deutschlandfunk.de/zufaelle-gibts-102.xml"
+    },
+    {
+      "name": "130 Liter - Streit um unser Trinkwasser",
+      "feed_url": "https://www.deutschlandfunk.de/130-liter-streit-um-unser-trinkwasser-100.xml"
+    },
+    {
+      "name": "Die Turmspringerinnen - Großwerden im Leistungssport",
+      "feed_url": "https://www.deutschlandfunk.de/turmspringerinnen-100.xml"
+    },
+    {
+      "name": "Schmetterlingseffekt - Wie Weltkrisen unser Leben verändern",
+      "feed_url": "https://www.deutschlandfunk.de/schmetterlingseffekt-100.xml"
+    },
+    {
+      "name": "Nach Redaktionsschluss – Der Medienpodcast",
+      "feed_url": "https://www.deutschlandfunk.de/nach-redaktionsschluss-100.xml"
+    },
+    {
+      "name": "Systemfragen",
+      "feed_url": "https://www.deutschlandfunk.de/aus-kultur-und-sozialwissenschaften-102.xml"
+    },
+    {
+      "name": "Kommentar",
+      "feed_url": "https://www.deutschlandfunk.de/kommentar-100.xml"
+    },
+    {
+      "name": "Nachrichten-Podcast",
+      "feed_url": "https://www.deutschlandfunk.de/nachrichten-108.xml"
+    },
+    {
+      "name": "Auf Heimatsuche",
+      "feed_url": "https://www.deutschlandfunk.de/podcast-auf-heimatsuche-100.xml"
+    },
+    {
+      "name": "Alle Presseschauen",
+      "feed_url": "https://www.deutschlandfunk.de/presseschau-120.xml"
+    },
+    {
+      "name": "Interview der Woche",
+      "feed_url": "https://www.deutschlandfunk.de/interview-der-woche-102.xml"
+    },
+    {
+      "name": "Essay und Diskurs",
+      "feed_url": "https://www.deutschlandfunk.de/essay-und-diskurs-102.xml"
+    },
+    {
+      "name": "Aus den Ländern",
+      "feed_url": "https://www.deutschlandfunk.de/podcast-das-wochenendjournal-100.xml"
+    },
+    {
+      "name": "Agenda",
+      "feed_url": "https://www.deutschlandfunk.de/agenda-106.xml"
+    },
+    {
+      "name": "Book of Songs",
+      "feed_url": "https://www.deutschlandfunk.de/book-of-songs-104.xml"
+    },
+    {
+      "name": "Büchersalon",
+      "feed_url": "https://www.deutschlandfunk.de/buechermarkt-102.xml"
+    },
+    {
+      "name": "Das Wichtigste heute Morgen",
+      "feed_url": "https://www.deutschlandfunk.de/das-wichtigste-heute-morgen-100.xml"
+    },
+    {
+      "name": "Dlf Doku",
+      "feed_url": "https://www.deutschlandfunk.de/dlf-doku-100.xml"
+    },
+    {
+      "name": "Dlf Doku Serien",
+      "feed_url": "https://www.deutschlandfunk.de/doku-serie-100.xml"
+    },
+    {
+      "name": "Fokus Religion",
+      "feed_url": "https://www.deutschlandfunk.de/tag-fuer-tag-102.xml"
+    },
+    {
+      "name": "Gesichter Europas",
+      "feed_url": "https://www.deutschlandfunk.de/podcast-gesichter-europas-100.xml"
+    },
+    {
+      "name": "Hintergrund Kultur",
+      "feed_url": "https://www.deutschlandfunk.de/kulturfragen-102.xml"
+    },
+    {
+      "name": "Hintergrund Literatur",
+      "feed_url": "https://www.deutschlandfunk.de/hintergrund-literatur-102.xml"
+    },
+    {
+      "name": "Hintergrund Medien",
+      "feed_url": "https://www.deutschlandfunk.de/mediasres-110.xml"
+    },
+    {
+      "name": "Hintergrund Politik",
+      "feed_url": "https://www.deutschlandfunk.de/hintergrund-102.xml"
+    },
+    {
+      "name": "Hintergrund Sachbuch",
+      "feed_url": "https://www.deutschlandfunk.de/andruck-100.xml"
+    },
+    {
+      "name": "Hintergrund Sport",
+      "feed_url": "https://www.deutschlandfunk.de/players-der-sportpodcast-104.xml"
+    },
+    {
+      "name": "Hintergrund Wirtschaft",
+      "feed_url": "https://www.deutschlandfunk.de/wirtschaft-und-gesellschaft-104.xml"
+    },
+    {
+      "name": "Hintergrund Wissen und Bildung",
+      "feed_url": "https://www.deutschlandfunk.de/forschung-aktuell-102.xml"
+    },
+    {
+      "name": "Hintergrund Umwelt",
+      "feed_url": "https://www.deutschlandfunk.de/umwelt-und-verbraucher-102.xml"
+    },
+    {
+      "name": "Im Dialog",
+      "feed_url": "https://www.deutschlandfunk.de/kontrovers-102.xml"
+    },
+    {
+      "name": "Podcast Information und Musik",
+      "feed_url": "https://www.deutschlandfunk.de/podcast-information-und-musik-100.xml"
+    },
+    {
+      "name": "Presseschau",
+      "feed_url": "https://www.deutschlandfunk.de/presseschau-122.xml"
+    },
+    {
+      "name": "Kalenderblatt",
+      "feed_url": "https://www.deutschlandfunk.de/dlf-kalenderblatt-100.xml"
+    },
+    {
+      "name": "Kirchensendungen",
+      "feed_url": "https://www.deutschlandfunk.de/podcast-kirchensendungen-100.xml"
+    },
+    {
+      "name": "Kölner Kongress - Erzähl mir etwas Neues!",
+      "feed_url": "https://www.deutschlandfunk.de/podcast-koelner-kongress-100.xml"
+    },
+    {
+      "name": "Köpfe",
+      "feed_url": "https://www.deutschlandfunk.de/zeitzeugen-im-gespraech-102.xml"
+    },
+    {
+      "name": "Kultur aktuell",
+      "feed_url": "https://www.deutschlandfunk.de/kultur-heute-104.xml"
+    },
+    {
+      "name": "Nachrichtenleicht - die Nachrichten in Einfacher Sprache",
+      "feed_url": "https://www.deutschlandfunk.de/podcast-nachrichtenleicht-der-wochenrueckblick-in-einfacher-sprache-100.xml"
+    },
+    {
+      "name": "Radfunk",
+      "feed_url": "https://www.deutschlandfunk.de/radfunk-100.xml"
+    },
+    {
+      "name": "Reportage International",
+      "feed_url": "https://www.deutschlandfunk.de/eine-welt-104.xml"
+    },
+    {
+      "name": "Sagte im Deutschlandfunk",
+      "feed_url": "https://www.deutschlandfunk.de/interviews-108.xml"
+    },
+    {
+      "name": "Spätausgabe",
+      "feed_url": "https://www.deutschlandfunk.de/das-war-der-tag-102.xml"
+    },
+    {
+      "name": "Sport",
+      "feed_url": "https://www.deutschlandfunk.de/sport-aktuell-podcast-100.xml"
+    },
+    {
+      "name": "Sternzeit",
+      "feed_url": "https://www.deutschlandfunk.de/sternzeit-102.xml"
+    },
+    {
+      "name": "Wirtschaftspresseschau",
+      "feed_url": "https://www.deutschlandfunk.de/wirtschaftspresseschau-102.xml"
+    },
+    {
+      "name": "Wissen aktuell",
+      "feed_url": "https://www.deutschlandfunk.de/forschung-aktuell-104.xml"
+    },
+    {
+      "name": "Wissenschaft im Brennpunkt",
+      "feed_url": "https://www.deutschlandfunk.de/wissenschaft-im-brennpunkt-102.xml"
+    },
+    {
+      "name": "Zur Diskussion",
+      "feed_url": "https://www.deutschlandfunk.de/zur-diskussion-102.xml"
+    },
+    {
+      "name": "Zur Person",
+      "feed_url": "https://www.deutschlandfunk.de/zwischentoene-102.xml"
+    },
+    {
+      "name": "Hintergrund Religion",
+      "feed_url": "https://www.deutschlandfunk.de/aus-religion-und-gesellschaft-102.xml"
+    },
+    {
+      "name": "Professor van Dusen",
+      "feed_url": "https://www.deutschlandfunk.de/professor-van-dusen-104.xml"
+    },
+    {
+      "name": "Bücher für junge Leser",
+      "feed_url": "https://www.deutschlandfunk.de/buecher-fuer-junge-leser-podcast-100.xml"
+    },
+    {
+      "name": "Campus & Karriere",
+      "feed_url": "https://www.deutschlandfunk.de/campus-karriere-104.xml"
+    },
+    {
+      "name": "Computer und Kommunikation",
+      "feed_url": "https://www.deutschlandfunk.de/computer-und-kommunikation-102.xml"
+    },
+    {
+      "name": "Corso",
+      "feed_url": "https://www.deutschlandfunk.de/corso-104.xml"
+    },
+    {
+      "name": "Dlf-Magazin",
+      "feed_url": "https://www.deutschlandfunk.de/dlf-magazin-102.xml"
+    },
+    {
+      "name": "Europa heute",
+      "feed_url": "https://www.deutschlandfunk.de/europa-heute-104.xml"
+    },
+    {
+      "name": "Informationen am Abend",
+      "feed_url": "https://www.deutschlandfunk.de/informationen-am-abend-104.xml"
+    },
+    {
+      "name": "Kultur heute",
+      "feed_url": "https://www.deutschlandfunk.de/kultur-heute-102.xml"
+    },
+    {
+      "name": "Lebenszeit",
+      "feed_url": "https://www.deutschlandfunk.de/lebenszeit-podcast-100.xml"
+    },
+    {
+      "name": "Marktplatz",
+      "feed_url": "https://www.deutschlandfunk.de/marktplatz-102.xml"
+    },
+    {
+      "name": "Sonntagsspaziergang",
+      "feed_url": "https://www.deutschlandfunk.de/sonntagsspaziergang-102.xml"
+    },
+    {
+      "name": "Sprechstunde",
+      "feed_url": "https://www.deutschlandfunk.de/sprechstunde-102.xml"
+    },
+    {
+      "name": "Streitkultur",
+      "feed_url": "https://www.deutschlandfunk.de/streitkultur-102.xml"
+    },
+    {
+      "name": "Verbrauchertipp",
+      "feed_url": "https://www.deutschlandfunk.de/verbrauchertipp-102.xml"
+    },
+    {
+      "name": "Wirtschaft am Mittag",
+      "feed_url": "https://www.deutschlandfunk.de/wirtschaft-am-mittag-104.xml"
+    }
+  ],
+  "kultur": [
+    {
+      "name": "Alltag anders",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-alltag-anders-100.xml"
+    },
+    {
+      "name": "Aus den Archiven",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-aus-den-archiven-100.xml"
+    },
+    {
+      "name": "Aus der jüdischen Welt",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-aus-der-juedischen-welt-100.xml"
+    },
+    {
+      "name": "Billion Dollar Apes – Kunst, Gier, NFTs",
+      "feed_url": "https://www.deutschlandfunkkultur.de/billion-dollar-apes-100.xml"
+    },
+    {
+      "name": "Book of Songs",
+      "feed_url": "https://www.deutschlandfunk.de/book-of-songs-104.xml"
+    },
+    {
+      "name": "Breitband",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-breitband-medien-und-digitale-kultur-100.xml"
+    },
+    {
+      "name": "Chor der Woche",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-chor-der-woche-100.xml"
+    },
+    {
+      "name": "Das blaue Sofa",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-das-blaue-sofa-100.xml"
+    },
+    {
+      "name": "Das Literarische Quartett",
+      "feed_url": "https://www.deutschlandfunkkultur.de/das-literarische-quartett-102.xml"
+    },
+    {
+      "name": "Der Theaterpodcast",
+      "feed_url": "https://www.deutschlandfunkkultur.de/der-theaterpodcast-108.xml"
+    },
+    {
+      "name": "Die Geschichte geht weiter - Victor Klemperers Tagebücher 1918-1959",
+      "feed_url": "https://www.deutschlandfunkkultur.de/klemperer-102.xml"
+    },
+    {
+      "name": "Die Reportage",
+      "feed_url": "https://www.deutschlandfunkkultur.de/die-reportage-104.xml"
+    },
+    {
+      "name": "Diskurs",
+      "feed_url": "https://www.deutschlandfunkkultur.de/diskurs-podcast-100.xml"
+    },
+    {
+      "name": "Dlf Doku",
+      "feed_url": "https://www.deutschlandfunk.de/dlf-doku-100.xml"
+    },
+    {
+      "name": "Echtzeit - Das Magazin für Lebensart",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-echtzeit-das-magazin-fuer-lebensart-100.xml"
+    },
+    {
+      "name": "Echtzeit Serien",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-echtzeit-serien-100.xml"
+    },
+    {
+      "name": "Fazit",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-fazit-kultur-vom-tage-100.xml"
+    },
+    {
+      "name": "Hörspiel (Freispiel)",
+      "feed_url": "https://www.hoerspielundfeature.de/hoerspiel-118.xml"
+    },
+    {
+      "name": "Hörspiel",
+      "feed_url": "https://www.hoerspielundfeature.de/hoerspiel-122.xml"
+    },
+    {
+      "name": "„Ihr könnt mich umbringen“",
+      "feed_url": "https://www.deutschlandfunkkultur.de/ihr-koennt-mich-umbringen-100.xml"
+    },
+    {
+      "name": "Im Gespräch",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-im-gespraech-100.xml"
+    },
+    {
+      "name": "Interview",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-interview-100.xml"
+    },
+    {
+      "name": "Jüdisch in der DDR",
+      "feed_url": "https://www.deutschlandfunkkultur.de/juedisch-in-der-ddr-100.xml"
+    },
+    {
+      "name": "Kakadu – Der Kinderpodcast",
+      "feed_url": "https://www.kakadu.de/kakadu-104.xml"
+    },
+    {
+      "name": "Kakadu – Das Kinderhörspiel",
+      "feed_url": "https://www.kakadu.de/kinderhoerspiel-118.xml"
+    },
+    {
+      "name": "Hörspiel (Klangkunst)",
+      "feed_url": "https://www.hoerspielundfeature.de/hoerspiel-110.xml"
+    },
+    {
+      "name": "Klassik drastisch",
+      "feed_url": "https://www.deutschlandfunkkultur.de/klassik-drastisch-106.xml"
+    },
+    {
+      "name": "Kompressor",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-kompressor-magazin-fuer-popkultur-100.xml"
+    },
+    {
+      "name": "Krimi Hörspiel",
+      "feed_url": "https://www.hoerspielundfeature.de/krimi-hoerspiel-100.xml"
+    },
+    {
+      "name": "Kulturnachrichten",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-kulturnachrichten-100.xml"
+    },
+    {
+      "name": "Kulturpresseschau",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-kulturpresseschau-100.xml"
+    },
+    {
+      "name": "Länderreport",
+      "feed_url": "https://www.deutschlandfunkkultur.de/laenderreport-102.xml"
+    },
+    {
+      "name": "Lakonisch Elegant",
+      "feed_url": "https://www.deutschlandfunkkultur.de/lakonisch-elegant-podcast-100.xml"
+    },
+    {
+      "name": "Lange Nacht",
+      "feed_url": "https://www.deutschlandfunkkultur.de/lange-nacht-106.xml"
+    },
+    {
+      "name": "Lesart - Beiträge",
+      "feed_url": "https://www.deutschlandfunkkultur.de/lesart-das-literaturmagazin-100.xml"
+    },
+    {
+      "name": "Link in Bio - Die Geschichte meines Lebens",
+      "feed_url": "https://www.deutschlandfunkkultur.de/link-in-bio-100.xml"
+    },
+    {
+      "name": "Literatur",
+      "feed_url": "https://www.deutschlandfunkkultur.de/literatur-104.xml"
+    },
+    {
+      "name": "Nachspiel - das Sportmagazin",
+      "feed_url": "https://www.deutschlandfunkkultur.de/nachspiel-das-sportmagazin-100.xml"
+    },
+    {
+      "name": "Off the Record",
+      "feed_url": "https://www.deutschlandfunkkultur.de/off-the-record-der-musikpodcast-100.xml"
+    },
+    {
+      "name": "People of Science – Wer macht Wissenschaft?",
+      "feed_url": "https://www.deutschlandfunkkultur.de/people-of-science-102.xml"
+    },
+    {
+      "name": "Plus Eins",
+      "feed_url": "https://www.deutschlandfunkkultur.de/plus-eins-102.xml"
+    },
+    {
+      "name": "Polaks Schlagertalk",
+      "feed_url": "https://www.deutschlandfunkkultur.de/polaks-schlagertalk-100.xml"
+    },
+    {
+      "name": "Politisches Feuilleton",
+      "feed_url": "https://www.deutschlandfunkkultur.de/politisches-feuilleton-102.xml"
+    },
+    {
+      "name": "Rang 1 - Beiträge",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-rang-1-das-theatermagazin-100.xml"
+    },
+    {
+      "name": "Rang 1 - ganze Sendung",
+      "feed_url": "https://www.deutschlandfunkkultur.de/podcast-rang-1-das-theatermagazin-ganze-sendung-100.xml"
+    },
+    {
+      "name": "Religionen",
+      "feed_url": "https://www.deutschlandfunkkultur.de/religionen-102.xml"
+    },
+    {
+      "name": "Sein und Streit",
+      "feed_url": "https://www.deutschlandfunkkultur.de/sein-und-streit-das-philosophiemagazin-102.xml"
+    },
+    {
+      "name": "Studio 9",
+      "feed_url": "https://www.deutschlandfunkkultur.de/studio-102.xml"
+    },
+    {
+      "name": "Studio 9 - Der Tag mit ...",
+      "feed_url": "https://www.deutschlandfunkkultur.de/studio-9-der-tag-mit-102.xml"
+    },
+    {
+      "name": "Tacheles",
+      "feed_url": "https://www.deutschlandfunkkultur.de/tacheles-102.xml"
+    },
+    {
+      "name": "Tech Bro Topia",
+      "feed_url": "https://www.deutschlandfunk.de/tech-bro-topia-104.xml"
+    },
+    {
+      "name": "The Cure – Heilung aus dem Grab",
+      "feed_url": "https://www.deutschlandfunkkultur.de/the-cure-102.xml"
+    },
+    {
+      "name": "Therapieland",
+      "feed_url": "https://www.deutschlandfunkkultur.de/therapieland-102.xml"
+    },
+    {
+      "name": "Über Podcast",
+      "feed_url": "https://www.deutschlandfunkkultur.de/ueber-podcast-das-podcast-magazin-100.xml"
+    },
+    {
+      "name": "Voice Versa",
+      "feed_url": "https://www.deutschlandfunkkultur.de/voice-versa-zwei-sprachen-eine-story-100.xml"
+    },
+    {
+      "name": "Vollbild - das Filmmagazin",
+      "feed_url": "https://www.deutschlandfunkkultur.de/vollbild-das-filmmagazin-100.xml"
+    },
+    {
+      "name": "Weltzeit",
+      "feed_url": "https://www.deutschlandfunkkultur.de/weltzeit-104.xml"
+    },
+    {
+      "name": "Who Killed Tupper - Aufstieg und Fall einer Dose",
+      "feed_url": "https://www.deutschlandfunk.de/who-killed-tupper-100.xml"
+    },
+    {
+      "name": "Wortwechsel",
+      "feed_url": "https://www.deutschlandfunkkultur.de/wortwechsel-102.xml"
+    },
+    {
+      "name": "Zeitfragen-Magazin",
+      "feed_url": "https://www.deutschlandfunkkultur.de/zeitfragen-magazin-114.xml"
+    },
+    {
+      "name": "Zeitfragen-Feature",
+      "feed_url": "https://www.deutschlandfunkkultur.de/zeitfragen-feature-130.xml"
+    },
+    {
+      "name": "Frühkritik",
+      "feed_url": "https://www.deutschlandfunkkultur.de/fruehkritik-podcast-100.xml"
+    }
+  ],
+  "nova": [
+    {
+      "name": "Achtsam",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/achtsam-mit-main-huong-und-diane"
+    },
+    {
+      "name": "Das Kleingedruckte im Essen",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/das-kleingedruckte-im-essen"
+    },
+    {
+      "name": "Das Perfekte Buch für den Moment",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/das-perfekte-buch-fuer-den-moment"
+    },
+    {
+      "name": "Deep Talk",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/deep-talk"
+    },
+    {
+      "name": "Eine Stunde Film",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/eine-stunde-film"
+    },
+    {
+      "name": "Eine Stunde History",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/eine-stunde-history"
+    },
+    {
+      "name": "Eine Stunde Liebe",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/eine-stunde-liebe"
+    },
+    {
+      "name": "Einhundert",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/einhundert"
+    },
+    {
+      "name": "Facts & Feelings",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/ab-21"
+    },
+    {
+      "name": "Hörsaal",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/hoersaal-der-podcast"
+    },
+    {
+      "name": "Kurz und Heute",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/hielscher-oder-haase"
+    },
+    {
+      "name": "Ohne Müll",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/ohne-muell"
+    },
+    {
+      "name": "Tiergespräch",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/tiergespraech"
+    },
+    {
+      "name": "Über Schlafen",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/ueber-schlafen"
+    },
+    {
+      "name": "Unboxing News",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/update"
+    },
+    {
+      "name": "Update Erde",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/update-erde"
+    },
+    {
+      "name": "Weltempfänger",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/weltempfaenger"
+    },
+    {
+      "name": "What the Wirtschaft?!",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/what-the-wirtschaft"
+    },
+    {
+      "name": "Wissensnachrichten",
+      "feed_url": "https://www.deutschlandfunknova.de/podcast/wissensnachrichten"
+    }
+  ]
+}

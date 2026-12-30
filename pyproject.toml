@@ -97,6 +97,7 @@ mass = "music_assistant.__main__:main"
 # "trun" is the track run box of an MP4 file
 # translations/*.json are machine-translated locale files (Lokalise); foreign words aren't typos
 # tidal fixtures are captured API responses; foreign album/track titles aren't typos
+# deutschlandfunk/feeds.json holds German podcast titles
 # dr_lyd fixtures are captured API responses, in Danish
 # instructions/*.instructions.md quotes reviewer comments verbatim (incl. their original typos)
 ignore-words-list = "provid,hass,followings,childs,explict,additionals,commitish,nam,connexion,claus,childrens,speaches,overal,trun,"
@@ -104,6 +105,7 @@ skip = """*.js,*.svg,\
 .github/instructions/music-assistant-standards.instructions.md,\
 music_assistant/helpers/resources/countries.json,\
 music_assistant/helpers/resources/genres/genre_mapping.json,\
+music_assistant/providers/deutschlandfunk/feeds.json,\
 music_assistant/providers/sonic_analysis/vendored_clap/**,\
 music_assistant/translations/*.json,\
 tests/providers/dr_lyd/fixtures/**,\

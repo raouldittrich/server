@@ -1,0 +1,15 @@
+{
+  "config_entries": {
+    "stream_format": {
+      "label": "Radio stream format",
+      "description": "The format of the live radio streams. Choose MP3 when a player has trouble with AAC. Podcasts always play in the format they are published in.",
+      "options": {
+        "aac": "AAC (high quality)",
+        "mp3": "MP3 (128 kbps)"
+      }
+    }
+  },
+  "manifest": {
+    "description": "Listen to the live radio and all podcasts of Deutschlandfunk, Deutschlandfunk Kultur and Deutschlandfunk Nova."
+  }
+}
