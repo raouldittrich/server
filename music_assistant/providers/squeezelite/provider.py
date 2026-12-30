@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, ClassVar, cast
+from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 from aiohttp import web
 from aioslimproto.models import EventType as SlimEventType
@@ -20,6 +20,7 @@ from music_assistant.models.player_provider import PlayerProvider
 
 from .constants import (
     CACHE_CATEGORY_PREV_STATE,
+    CLI_TRANSFER_COMMAND,
     CONF_CLI_JSON_PORT,
     CONF_CLI_TELNET_PORT,
     CONF_DISCOVERY,
@@ -286,16 +287,18 @@ class SqueezelitePlayerProvider(PlayerProvider):
             raise web.HTTPNotFound(reason=f"Unknown player: {player_id}")
         return await bridge.serve_stream(request)
 
-    async def _handle_cli_command(self, command: SlimCLICommand) -> None:
+    async def _handle_cli_command(self, command: SlimCLICommand) -> dict[str, Any] | None:
         """
         Handle play, pause and stop sent by a client, acting on its whole group like LMS does.
 
         A stop from a protocol-only device stops only that device, which then leaves the
         Sendspin session of its bridge. A client that plays for its Sendspin bridge acts on
         the player that leads its Sendspin group. A level a device that has its volume on
-        its own protocol tells itself is taken over, and nothing is sent back.
+        its own protocol tells itself is taken over, and nothing is sent back. The entry in the
+        home menu of a device lists the players to take the music over from or to join.
 
         :param command: The CLI command as received from the client.
+        :return: The menu for the home menu entry, None for all other commands.
         :raises NotImplementedError: For any other command, an unknown player, a stop from
             a protocol-only device and a pause of a client that plays nothing, so
             aioslimproto handles it for that client alone.
@@ -308,6 +311,10 @@ class SqueezelitePlayerProvider(PlayerProvider):
             raise NotImplementedError
         arg = str(command.args[0]) if command.args else None
         match command.command, arg:
+            case (command_name, _) if command_name == CLI_TRANSFER_COMMAND:
+                return await cast("SqueezelitePlayer", protocol).handle_transfer_command(
+                    arg, str(command.kwargs.get("source", ""))
+                )
             case ("play", _) | ("mode", "play") | ("pause", "0"):
                 player_cmd = self.mass.players.cmd_play
             # a WiiM may send a pause of its own once it is back after it lost its connection,
@@ -340,7 +347,7 @@ class SqueezelitePlayerProvider(PlayerProvider):
                     and level >= 0
                     and squeezelite_player.take_reported_volume(level, command.sender_address)
                 ):
-                    return
+                    return None
                 raise NotImplementedError
             case _:
                 raise NotImplementedError
@@ -357,6 +364,7 @@ class SqueezelitePlayerProvider(PlayerProvider):
                 protocol.display_name,
                 err,
             )
+        return None
 
     async def _get_initial_volume(self, player_id: str) -> int:
         """Return the volume a slimproto player starts at on connect: its last one, else default."""

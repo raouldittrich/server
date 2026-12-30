@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from functools import partial
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from aioslimproto.models import ButtonCode, MenuItem, RemoteCode, SlimEvent
 from aioslimproto.models import EventType as SlimEventType
@@ -44,11 +44,16 @@ from music_assistant.models.troubleshoot import PROBLEM_OUT_OF_SYNC, Troubleshoo
 from music_assistant.providers.sendspin.bridge_manager import evaluate_bridge_of
 
 from .constants import (
+    CLI_TRANSFER_COMMAND,
+    CLI_TRANSFER_FROM,
+    CLI_TRANSFER_JOIN,
+    CLI_TRANSFER_LEAVE,
     CONF_ENTRY_DISPLAY,
     CONF_ENTRY_VISUALIZATION,
     CONF_STORED_MUTED,
     CONF_STORED_POWER,
     CONF_STORED_VOLUME,
+    HOME_MENU_ITEM,
     LOGITECH_FIRMWARE_DEVICE_TYPES,
     LOW_SAMPLE_RATES,
     MENU_ID_LEAVE_GROUP,
@@ -91,6 +96,24 @@ def is_protocol_only_device(device_model: str) -> bool:
     """Return True if the device uses squeezelite as a secondary protocol only."""
     device_model_lower = device_model.lower()
     return any(model.lower() in device_model_lower for model in PROTOCOL_ONLY_MODELS)
+
+
+def _menu_action(
+    action: str, source: str | None = None, next_window: str = "nowPlaying"
+) -> dict[str, Any]:
+    """
+    Return an action of an entry in a menu that a device draws itself.
+
+    :param action: The argument of the transfer command.
+    :param source: The id of the player it is about, if any.
+    :param next_window: The window the device shows once the command is done.
+    """
+    return {
+        "player": 0,
+        "cmd": [CLI_TRANSFER_COMMAND, action],
+        "params": {"source": source} if source else {},
+        "nextWindow": next_window,
+    }
 
 
 def is_bridge_tool(device_model: str) -> bool:
@@ -205,7 +228,9 @@ class SqueezelitePlayer(PlayerProtocol):
 
     async def on_config_updated(self) -> None:
         """Handle logic when the PlayerConfig is first loaded or updated."""
-        # set presets and display
+        # set home menu, presets and display
+        if self.role != ProtocolRole.AUDIO:
+            self.client.home_menu_items = [HOME_MENU_ITEM]
         await self._set_preset_items()
         await self._set_display()
         # not awaited: the attach of this protocol does not wait for its Sendspin bridge
@@ -766,15 +791,68 @@ class SqueezelitePlayer(PlayerProtocol):
             elif joins:
                 await self.mass.players.cmd_group(self.player.player_id, menu_id)
             else:
-                # to this player only, also if its buttons act on the leader of a group
-                queues = self.mass.player_queues
-                await queues.transfer_queue(
-                    queues.queue_id_for(menu_id),
-                    queues.queue_id_for(self.player.player_id),
-                    auto_play=True,
-                )
+                await self._take_over(self.player.player_id, menu_id)
         except MusicAssistantError as err:
             self.logger.warning("Failed to play a selection of %s: %s", self.display_name, err)
+
+    async def handle_transfer_command(self, action: str | None, source: str) -> dict[str, Any]:
+        """
+        Handle the CLI command behind the home menu entry of a device that draws its own menus.
+
+        :param action: What to do, or None to list the players that play.
+        :param source: The id of the player to take the music over from or to join.
+        :return: The menu to show, empty after an action.
+        """
+        if self.player is None:
+            return {}
+        player_id = self.player.player_id
+        try:
+            if action == CLI_TRANSFER_FROM and source:
+                await self._take_over(player_id, source)
+            elif action == CLI_TRANSFER_JOIN and source:
+                await self.mass.players.cmd_group(player_id, source)
+            elif action == CLI_TRANSFER_LEAVE:
+                if self._can_leave_group():
+                    await self.mass.players.cmd_ungroup(player_id)
+            else:
+                return self._transfer_menu()
+        except MusicAssistantError as err:
+            self.logger.warning("Failed to play a selection of %s: %s", self.display_name, err)
+        return {}
+
+    def _transfer_menu(self) -> dict[str, Any]:
+        """Return the menu of the players to take the music over from or to join."""
+        items: list[dict[str, Any]] = []
+        if self._can_leave_group():
+            leave = _menu_action(CLI_TRANSFER_LEAVE, next_window="parent")
+            items.append({"text": "Leave group", "actions": {"go": leave}})
+        for queue in self._queues_to_take_over():
+            source = self.mass.player_queues.player_id_for(queue.queue_id)
+            take_over = _menu_action(CLI_TRANSFER_FROM, source)
+            actions = {"go": take_over, "play": take_over}
+            if self._can_join(queue):
+                # the action of the add key
+                actions["more"] = _menu_action(CLI_TRANSFER_JOIN, source)
+            items.append({"text": queue.display_name, "actions": actions})
+        menu: dict[str, Any] = {"count": len(items), "offset": 0}
+        if items:
+            menu["item_loop"] = items
+            menu["window"] = {"windowStyle": "text_list"}
+        else:
+            menu["window"] = {"textarea": "No other player is playing"}
+        return menu
+
+    async def _take_over(self, player_id: str, source: str) -> None:
+        """
+        Move the music of another player to this one, also if its buttons act on a group leader.
+
+        :param player_id: The id of the player of this device.
+        :param source: The id of the player to take the music over from.
+        """
+        queues = self.mass.player_queues
+        await queues.transfer_queue(
+            queues.queue_id_for(source), queues.queue_id_for(player_id), auto_play=True
+        )
 
     async def _play_own_music(self, player_id: str) -> None:
         """

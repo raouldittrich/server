@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -10,7 +11,11 @@ from aioslimproto.models import EventType as SlimEventType
 from aioslimproto.models import PlayerState as SlimPlayerState
 from music_assistant_models.enums import PlaybackState
 
-from music_assistant.providers.squeezelite.constants import MENU_ID_LEAVE_GROUP, MENU_ID_OWN_MUSIC
+from music_assistant.providers.squeezelite.constants import (
+    CLI_TRANSFER_COMMAND,
+    MENU_ID_LEAVE_GROUP,
+    MENU_ID_OWN_MUSIC,
+)
 from music_assistant.providers.squeezelite.player import SqueezelitePlayer
 
 from .harness import TEST_TRACK_URI, FakeProtocol, Scenario
@@ -65,6 +70,20 @@ class Boom:
     async def select(self, menu_id: str, button: ButtonCode = ButtonCode.OK) -> None:
         """Select an entry of the menu, by default with the knob."""
         await self._send(SlimEventType.PLAYER_MENU_SELECT, {"id": menu_id, "button": button})
+
+    async def open_list(self) -> dict[str, Any]:
+        """Open the entry in the home menu, as a device does that draws its own menus."""
+        return await self._protocol.handle_transfer_command(None, "")
+
+    async def use(self, action: dict[str, Any]) -> dict[str, Any]:
+        """Send the command of an action in the list."""
+        command, argument = action["cmd"]
+        assert command == CLI_TRANSFER_COMMAND
+        task = await self._scenario.command(
+            self._protocol.handle_transfer_command(argument, action["params"].get("source", ""))
+        )
+        await self._scenario.advance(15)
+        return await task
 
     async def _send(self, event_type: SlimEventType, data: dict[str, object]) -> None:
         self._protocol.handle_slim_event(SlimEvent(event_type, "boom", data))
@@ -388,3 +407,64 @@ async def test_a_group_with_fixed_members_is_neither_joined_nor_left(
     assert await other.press_add() is None
 
     await _stop(scenario, group_id)
+
+
+async def test_the_list_of_the_home_menu_takes_over_or_joins(scenario: Scenario) -> None:
+    """The knob and play take over, add joins and leaves the source playing."""
+    radio, _output, (kitchen_id,) = await _boom_and_speakers(scenario, "Kitchen")
+    await scenario.play(kitchen_id)
+
+    menu = await radio.open_list()
+    assert menu["count"] == 1
+    (item,) = menu["item_loop"]
+    assert item["text"] == "Kitchen"
+    assert item["actions"]["play"] == item["actions"]["go"]
+    # without a next window the device opens a context menu for the add key
+    assert {action["nextWindow"] for action in item["actions"].values()} == {"nowPlaying"}
+
+    assert await radio.use(item["actions"]["more"]) == {}
+    assert _synced_to(scenario, radio.player_id) == kitchen_id
+    assert _plays(scenario, kitchen_id) == (PlaybackState.PLAYING, [TEST_TRACK_URI])
+
+    menu = await radio.open_list()
+    (leave,) = menu["item_loop"]
+    assert leave["text"] == "Leave group"
+    await radio.use(leave["actions"]["go"])
+    assert _synced_to(scenario, radio.player_id) is None
+    assert _plays(scenario, kitchen_id) == (PlaybackState.PLAYING, [TEST_TRACK_URI])
+
+    await radio.use(item["actions"]["go"])
+    assert _plays(scenario, kitchen_id) == (PlaybackState.IDLE, [])
+    assert _plays(scenario, radio.player_id) == (PlaybackState.PLAYING, [TEST_TRACK_URI])
+
+
+async def test_the_list_of_the_home_menu_without_a_player_to_join(scenario: Scenario) -> None:
+    """Add does nothing on a player that can not be grouped, and an empty list says so."""
+    _provider, (output, kitchen) = await _speakers(scenario, "Radio", "Kitchen", grouping=False)
+    radio, kitchen_id = Boom(scenario, output), _player_id(scenario, kitchen)
+    assert await radio.open_list() == {
+        "count": 0,
+        "offset": 0,
+        "window": {"textarea": "No other player is playing"},
+    }
+
+    await scenario.play(kitchen_id)
+
+    (item,) = (await radio.open_list())["item_loop"]
+    assert set(item["actions"]) == {"go", "play"}
+
+
+async def test_a_source_of_the_home_menu_that_was_emptied_changes_nothing(
+    scenario: Scenario,
+) -> None:
+    """The device still gets an answer, as it waits for one."""
+    radio, _output, (kitchen_id,) = await _boom_and_speakers(scenario, "Kitchen")
+    await scenario.play(kitchen_id)
+    (item,) = (await radio.open_list())["item_loop"]
+    scenario.mass.player_queues.clear(kitchen_id)
+    await scenario.idle()
+
+    assert await radio.use(item["actions"]["go"]) == {}
+
+    radio.logger.warning.assert_called_once()
+    assert _plays(scenario, radio.player_id) == (PlaybackState.IDLE, [])
