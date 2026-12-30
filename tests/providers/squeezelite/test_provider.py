@@ -261,6 +261,28 @@ async def test_cli_transport_commands_control_the_player_group(
     getattr(provider.mass.players, expected_cmd).assert_awaited_once_with("kitchen")
 
 
+@pytest.mark.parametrize(
+    ("raw", "action", "source"),
+    [
+        (["ma_transfer", 0, 200], "0", ""),
+        (["ma_transfer", "join", "source:pl12", "useContextMenu:1"], "join", "pl12"),
+    ],
+)
+async def test_the_home_menu_entry_is_answered_by_its_player(
+    raw: list[str], action: str, source: str
+) -> None:
+    """The menu goes back to the device; a list comes with the range of entries to return."""
+    provider = _cli_provider()
+    handle = provider.get_protocol("p1").handle_transfer_command = AsyncMock(
+        return_value={"count": 0}
+    )
+
+    result = await SqueezelitePlayerProvider._handle_cli_command(provider, _cli_command("p1", raw))
+
+    assert result == {"count": 0}
+    handle.assert_awaited_once_with(action, source)
+
+
 @pytest.mark.parametrize("raw", [["pause", "1"], ["mode", "pause"]])
 async def test_cli_pause_of_a_client_that_plays_nothing_does_not_pause_its_group(
     raw: list[str],

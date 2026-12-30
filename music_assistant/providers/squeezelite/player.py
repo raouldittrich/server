@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from functools import partial
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from aioslimproto.models import ButtonCode, MenuItem, RemoteCode, SlimEvent
 from aioslimproto.models import EventType as SlimEventType
@@ -44,13 +44,19 @@ from music_assistant.models.troubleshoot import PROBLEM_OUT_OF_SYNC, Troubleshoo
 from music_assistant.providers.sendspin.bridge_manager import evaluate_bridge_of
 
 from .constants import (
+    CLI_TRANSFER_COMMAND,
+    CLI_TRANSFER_FROM,
+    CLI_TRANSFER_JOIN,
+    CLI_TRANSFER_LEAVE,
     CONF_ENTRY_DISPLAY,
     CONF_ENTRY_VISUALIZATION,
     CONF_STORED_MUTED,
     CONF_STORED_POWER,
     CONF_STORED_VOLUME,
+    HOME_MENU_ITEM,
     LOGITECH_FIRMWARE_DEVICE_TYPES,
     LOW_SAMPLE_RATES,
+    MENU_ID_LEAVE_GROUP,
     MENU_ID_OWN_MUSIC,
     PLAYER_ARTWORK_SIZE,
     PRESET_BY_BUTTON,
@@ -61,6 +67,8 @@ from .constants import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
     from aioslimproto.client import SlimClient
     from aioslimproto.models import MediaMetadata
     from music_assistant_models.player_queue import PlayerQueue
@@ -90,6 +98,24 @@ def is_protocol_only_device(device_model: str) -> bool:
     return any(model.lower() in device_model_lower for model in PROTOCOL_ONLY_MODELS)
 
 
+def _menu_action(
+    action: str, source: str | None = None, next_window: str = "nowPlaying"
+) -> dict[str, Any]:
+    """
+    Return an action of an entry in a menu that a device draws itself.
+
+    :param action: The argument of the transfer command.
+    :param source: The id of the player it is about, if any.
+    :param next_window: The window the device shows once the command is done.
+    """
+    return {
+        "player": 0,
+        "cmd": [CLI_TRANSFER_COMMAND, action],
+        "params": {"source": source} if source else {},
+        "nextWindow": next_window,
+    }
+
+
 def is_bridge_tool(device_model: str) -> bool:
     """Return True if the device is an LMS bridge tool for a device of another protocol."""
     device_model_lower = device_model.lower()
@@ -117,6 +143,8 @@ class SqueezelitePlayer(PlayerProtocol):
         super().__init__(provider, protocol_id)
         self.client = client
         self._provider: SqueezelitePlayerProvider = provider
+        # whether the menu on the display was opened to join a player, not to take its music over
+        self._menu_joins = False
         # Set static player attributes
         self._attr_supported_features = {
             PlayerFeature.PLAY_MEDIA,
@@ -200,7 +228,9 @@ class SqueezelitePlayer(PlayerProtocol):
 
     async def on_config_updated(self) -> None:
         """Handle logic when the PlayerConfig is first loaded or updated."""
-        # set presets and display
+        # set home menu, presets and display
+        if self.role != ProtocolRole.AUDIO:
+            self.client.home_menu_items = [HOME_MENU_ITEM]
         await self._set_preset_items()
         await self._set_display()
         # not awaited: the attach of this protocol does not wait for its Sendspin bridge
@@ -429,7 +459,9 @@ class SqueezelitePlayer(PlayerProtocol):
             return
 
         if event.type == SlimEventType.PLAYER_MENU_SELECT:
-            self.mass.create_task(self._handle_menu_selection(event.data["id"]))
+            self.mass.create_task(
+                self._handle_menu_selection(event.data["id"], event.data["button"])
+            )
             return
 
         if event.type == SlimEventType.PLAYER_CLI_EVENT:
@@ -659,14 +691,18 @@ class SqueezelitePlayer(PlayerProtocol):
         aioslimproto passes play and pause on when the device can not act on them itself,
         such as on a stopped device: play starts playback on the player and pause toggles
         it, which reaches the group that owns its playback. On a Boom with its display enabled,
-        play shows a menu while other players play, to take their music over. The skip buttons
-        go to the next or previous track and a preset button plays its preset. Other buttons are ignored.
+        play and add show a menu of the other players that play, to take their music over or
+        to play along with them. The skip buttons go to the next or previous track and a preset
+        button plays its preset. Other buttons are ignored.
 
         :param event: The button event of the device.
         """
+        command: Callable[[str], Awaitable[None]]
         match event.data:
             case {"type": "butn", "button": ButtonCode.PLAY} if self.client.forward_play_key:
                 command = self._show_take_over_menu
+            case {"type": "butn", "button": ButtonCode.ADD} if self.client.forward_play_key:
+                command = self._show_join_menu
             case {"type": "butn", "button": ButtonCode.PLAY} | {
                 "type": "ir",
                 "code": RemoteCode.PLAY,
@@ -714,29 +750,109 @@ class SqueezelitePlayer(PlayerProtocol):
             own_queue and own_queue.items and own_queue.state != PlaybackState.PLAYING
         ):
             items.insert(0, MenuItem(MENU_ID_OWN_MUSIC, title="Own music", text="Resume here"))
+        self._menu_joins = False
         await self.client.show_menu(items)
 
-    async def _handle_menu_selection(self, menu_id: str) -> None:
+    async def _show_join_menu(self, _player_id: str) -> None:
+        """Show the players to play along with, after a way out of the group the player is in."""
+        items = [
+            MenuItem(
+                id=self.mass.player_queues.player_id_for(queue.queue_id),
+                title="Join",
+                text=queue.display_name,
+            )
+            for queue in self._queues_to_take_over()
+            if self._can_join(queue)
+        ]
+        if self._can_leave_group():
+            items.insert(0, MenuItem(MENU_ID_LEAVE_GROUP, title="Grouped", text="Leave group"))
+        self._menu_joins = True
+        await self.client.show_menu(items)
+
+    async def _handle_menu_selection(self, menu_id: str, button: ButtonCode) -> None:
         """
-        Play what was selected in the take over menu.
+        Do what was selected in the menu.
+
+        The play key takes the music of the selected player over and the add key joins that
+        player, in either menu. The knob does what the menu was opened for.
 
         :param menu_id: The id of the selected entry.
+        :param button: The key it was selected with.
         """
         if self.player is None or not (player_id := self._transport_command_player_id()):
             return
+        joins = button == ButtonCode.ADD or (button == ButtonCode.OK and self._menu_joins)
         try:
-            if menu_id == MENU_ID_OWN_MUSIC:
-                await self._play_own_music(player_id)
+            if menu_id == MENU_ID_LEAVE_GROUP:
+                await self.mass.players.cmd_ungroup(self.player.player_id)
+            elif menu_id == MENU_ID_OWN_MUSIC:
+                if not joins:
+                    await self._play_own_music(player_id)
+            elif joins:
+                await self.mass.players.cmd_group(self.player.player_id, menu_id)
             else:
-                # to this player only, also if its buttons act on the leader of a group
-                queues = self.mass.player_queues
-                await queues.transfer_queue(
-                    queues.queue_id_for(menu_id),
-                    queues.queue_id_for(self.player.player_id),
-                    auto_play=True,
-                )
+                await self._take_over(self.player.player_id, menu_id)
         except MusicAssistantError as err:
             self.logger.warning("Failed to play a selection of %s: %s", self.display_name, err)
+
+    async def handle_transfer_command(self, action: str | None, source: str) -> dict[str, Any]:
+        """
+        Handle the CLI command behind the home menu entry of a device that draws its own menus.
+
+        :param action: What to do, or None to list the players that play.
+        :param source: The id of the player to take the music over from or to join.
+        :return: The menu to show, empty after an action.
+        """
+        if self.player is None:
+            return {}
+        player_id = self.player.player_id
+        try:
+            if action == CLI_TRANSFER_FROM and source:
+                await self._take_over(player_id, source)
+            elif action == CLI_TRANSFER_JOIN and source:
+                await self.mass.players.cmd_group(player_id, source)
+            elif action == CLI_TRANSFER_LEAVE:
+                if self._can_leave_group():
+                    await self.mass.players.cmd_ungroup(player_id)
+            else:
+                return self._transfer_menu()
+        except MusicAssistantError as err:
+            self.logger.warning("Failed to play a selection of %s: %s", self.display_name, err)
+        return {}
+
+    def _transfer_menu(self) -> dict[str, Any]:
+        """Return the menu of the players to take the music over from or to join."""
+        items: list[dict[str, Any]] = []
+        if self._can_leave_group():
+            leave = _menu_action(CLI_TRANSFER_LEAVE, next_window="parent")
+            items.append({"text": "Leave group", "actions": {"go": leave}})
+        for queue in self._queues_to_take_over():
+            source = self.mass.player_queues.player_id_for(queue.queue_id)
+            take_over = _menu_action(CLI_TRANSFER_FROM, source)
+            actions = {"go": take_over, "play": take_over}
+            if self._can_join(queue):
+                # the action of the add key
+                actions["more"] = _menu_action(CLI_TRANSFER_JOIN, source)
+            items.append({"text": queue.display_name, "actions": actions})
+        menu: dict[str, Any] = {"count": len(items), "offset": 0}
+        if items:
+            menu["item_loop"] = items
+            menu["window"] = {"windowStyle": "text_list"}
+        else:
+            menu["window"] = {"textarea": "No other player is playing"}
+        return menu
+
+    async def _take_over(self, player_id: str, source: str) -> None:
+        """
+        Move the music of another player to this one, also if its buttons act on a group leader.
+
+        :param player_id: The id of the player of this device.
+        :param source: The id of the player to take the music over from.
+        """
+        queues = self.mass.player_queues
+        await queues.transfer_queue(
+            queues.queue_id_for(source), queues.queue_id_for(player_id), auto_play=True
+        )
 
     async def _play_own_music(self, player_id: str) -> None:
         """
@@ -764,6 +880,33 @@ class SqueezelitePlayer(PlayerProtocol):
             ),
             key=lambda queue: queue.display_name.casefold(),
         )
+
+    def _can_join(self, queue: PlayerQueue) -> bool:
+        """
+        Return whether the player can play along with the player of a queue.
+
+        :param queue: A queue that plays on another player.
+        """
+        other = self.mass.players.get_player(self.mass.player_queues.player_id_for(queue.queue_id))
+        return (
+            self.player is not None
+            and other is not None
+            and PlayerFeature.SET_MEMBERS in other.state.supported_features
+            and self.player.player_id in other.state.can_group_with
+        )
+
+    def _can_leave_group(self) -> bool:
+        """Return whether the player plays along in a group that goes on without it."""
+        if self.player is None:
+            return False
+        state = self.player.state
+        if state.active_group and (group := self.mass.players.get_player(state.active_group)):
+            # taking a fixed member out ends the session of the whole group
+            return (
+                PlayerFeature.SET_MEMBERS in group.state.supported_features
+                and state.player_id not in group.state.static_group_members
+            )
+        return bool(state.synced_to)
 
     async def _play_preset(self, preset_number: int, player_id: str) -> None:
         """

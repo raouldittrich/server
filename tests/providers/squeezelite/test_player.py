@@ -1343,6 +1343,7 @@ async def test_other_buttons_of_the_device_do_nothing(
     player, mass = _player_with_mocked_mass()
     use_real_create_task(mass)
     player._player = MagicMock(player_id="kitchen")
+    player.client = MagicMock(forward_play_key=False)
     player.logger = MagicMock()
     player.sendspin_bridge = None
     mass.players.cmd_play = AsyncMock()
@@ -1475,6 +1476,7 @@ async def test_only_a_boom_with_its_display_enabled_leaves_play_to_the_server(
 async def test_the_bridge_is_evaluated_when_the_config_of_the_protocol_is_loaded() -> None:
     """Every attach and config change brings the Sendspin bridge in line."""
     player, mass = _player_with_mocked_mass()
+    player.client = MagicMock()
     use_real_create_task(mass)
 
     with (

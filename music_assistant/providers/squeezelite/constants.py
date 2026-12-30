@@ -55,9 +55,27 @@ PRESET_BY_BUTTON = {
     ButtonCode.PRESET_6: 6,
 }
 
-# The entry of the take over menu that plays the own music of the device; the other entries
-# have the id of the player to take the music over from.
+# The entries of the menu of a device that are about the device itself; the other entries
+# have the id of the player to take the music over from or to join.
 MENU_ID_OWN_MUSIC = "own_music"
+MENU_ID_LEAVE_GROUP = "leave_group"
+
+# The CLI command of the entry in the home menu of a device that draws its own menus, such as a
+# Squeezebox Radio. Without an argument it lists the players that play; the arguments act on the
+# player given as source, or on the group the device plays in.
+CLI_TRANSFER_COMMAND = "ma_transfer"
+CLI_TRANSFER_FROM = "from"
+CLI_TRANSFER_JOIN = "join"
+CLI_TRANSFER_LEAVE = "leave"
+HOME_MENU_ITEM = {
+    "id": CLI_TRANSFER_COMMAND,
+    "node": "home",
+    "text": "Take over or join",
+    # right after what the device lists first, with its icon for synchronized players
+    "weight": 12,
+    "iconStyle": "hm_settingsSync",
+    "actions": {"go": {"player": 0, "cmd": [CLI_TRANSFER_COMMAND]}},
+}
 
 REPEATMODE_MAP = {RepeatMode.OFF: 0, RepeatMode.ONE: 1, RepeatMode.ALL: 2}
 REPEATMODE_BY_LMS_VALUE = {str(value): mode for mode, value in REPEATMODE_MAP.items()}
