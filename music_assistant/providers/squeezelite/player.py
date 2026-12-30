@@ -6,8 +6,9 @@ import time
 from functools import partial
 from typing import TYPE_CHECKING, cast
 
-from aioslimproto.models import ButtonCode, RemoteCode, SlimEvent
+from aioslimproto.models import ButtonCode, MenuItem, RemoteCode, SlimEvent
 from aioslimproto.models import EventType as SlimEventType
+from aioslimproto.models import PlayerState as SlimPlayerState
 from aioslimproto.models import Preset as SlimPreset
 from aioslimproto.models import VisualisationType as SlimVisualisationType
 from music_assistant_models.config_entries import ConfigEntry, ConfigValueOption
@@ -50,6 +51,7 @@ from .constants import (
     CONF_STORED_VOLUME,
     LOGITECH_FIRMWARE_DEVICE_TYPES,
     LOW_SAMPLE_RATES,
+    MENU_ID_OWN_MUSIC,
     PLAYER_ARTWORK_SIZE,
     PRESET_BY_BUTTON,
     REPEATMODE_BY_LMS_VALUE,
@@ -426,6 +428,10 @@ class SqueezelitePlayer(PlayerProtocol):
             self.mass.create_task(self._handle_player_button_event(event))
             return
 
+        if event.type == SlimEventType.PLAYER_MENU_SELECT:
+            self.mass.create_task(self._handle_menu_selection(event.data["id"]))
+            return
+
         if event.type == SlimEventType.PLAYER_CLI_EVENT:
             self.mass.create_task(self._handle_player_cli_event(event))
             return
@@ -652,12 +658,15 @@ class SqueezelitePlayer(PlayerProtocol):
 
         aioslimproto passes play and pause on when the device can not act on them itself,
         such as on a stopped device: play starts playback on the player and pause toggles
-        it, which reaches the group that owns its playback. The skip buttons go to the next or
-        previous track and a preset button plays its preset. Other buttons are ignored.
+        it, which reaches the group that owns its playback. On a Boom with its display enabled,
+        play shows a menu while other players play, to take their music over. The skip buttons
+        go to the next or previous track and a preset button plays its preset. Other buttons are ignored.
 
         :param event: The button event of the device.
         """
         match event.data:
+            case {"type": "butn", "button": ButtonCode.PLAY} if self.client.forward_play_key:
+                command = self._show_take_over_menu
             case {"type": "butn", "button": ButtonCode.PLAY} | {
                 "type": "ir",
                 "code": RemoteCode.PLAY,
@@ -682,6 +691,79 @@ class SqueezelitePlayer(PlayerProtocol):
             await command(player_id)
         except MusicAssistantError as err:
             self.logger.warning("Failed to handle a button of %s: %s", self.display_name, err)
+
+    async def _show_take_over_menu(self, player_id: str) -> None:
+        """
+        Show the players to take the music over from, or play the own music if there are none.
+
+        :param player_id: The id of the player the buttons of the device act on.
+        """
+        items = [
+            MenuItem(
+                id=self.mass.player_queues.player_id_for(queue.queue_id),
+                title="Take over from",
+                text=queue.display_name,
+            )
+            for queue in self._queues_to_take_over()
+        ]
+        if not items:
+            await self._play_own_music(player_id)
+            return
+        own_queue = self._active_queue()
+        if self.client.state == SlimPlayerState.PAUSED or (
+            own_queue and own_queue.items and own_queue.state != PlaybackState.PLAYING
+        ):
+            items.insert(0, MenuItem(MENU_ID_OWN_MUSIC, title="Own music", text="Resume here"))
+        await self.client.show_menu(items)
+
+    async def _handle_menu_selection(self, menu_id: str) -> None:
+        """
+        Play what was selected in the take over menu.
+
+        :param menu_id: The id of the selected entry.
+        """
+        if self.player is None or not (player_id := self._transport_command_player_id()):
+            return
+        try:
+            if menu_id == MENU_ID_OWN_MUSIC:
+                await self._play_own_music(player_id)
+            else:
+                # to this player only, also if its buttons act on the leader of a group
+                queues = self.mass.player_queues
+                await queues.transfer_queue(
+                    queues.queue_id_for(menu_id),
+                    queues.queue_id_for(self.player.player_id),
+                    auto_play=True,
+                )
+        except MusicAssistantError as err:
+            self.logger.warning("Failed to play a selection of %s: %s", self.display_name, err)
+
+    async def _play_own_music(self, player_id: str) -> None:
+        """
+        Resume the device if it is paused, else start playback on its player.
+
+        :param player_id: The id of the player the buttons of the device act on.
+        """
+        if self.client.state == SlimPlayerState.PAUSED:
+            await self.client.play()
+        else:
+            await self.mass.players.cmd_play(player_id)
+
+    def _queues_to_take_over(self) -> list[PlayerQueue]:
+        """Return the queues that play on other players, sorted by the name of the player."""
+        own_queue = self._active_queue()
+        return sorted(
+            (
+                queue
+                for queue in self.mass.player_queues.all()
+                if queue.state == PlaybackState.PLAYING
+                and queue.active
+                and queue.available
+                and queue.items
+                and (own_queue is None or queue.queue_id != own_queue.queue_id)
+            ),
+            key=lambda queue: queue.display_name.casefold(),
+        )
 
     async def _play_preset(self, preset_number: int, player_id: str) -> None:
         """
@@ -790,6 +872,8 @@ class SqueezelitePlayer(PlayerProtocol):
             CONF_ENTRY_VISUALIZATION.key,
             CONF_ENTRY_VISUALIZATION.default_value,
         )
+        # play opens a menu on the display of a Boom, which has a knob to go through it
+        self.client.forward_play_key = bool(display_enabled) and self.client.device_type == "boom"
         await self.client.configure_display(
             visualisation=SlimVisualisationType(visualization), disabled=not display_enabled
         )

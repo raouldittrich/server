@@ -55,6 +55,10 @@ PRESET_BY_BUTTON = {
     ButtonCode.PRESET_6: 6,
 }
 
+# The entry of the take over menu that plays the own music of the device; the other entries
+# have the id of the player to take the music over from.
+MENU_ID_OWN_MUSIC = "own_music"
+
 REPEATMODE_MAP = {RepeatMode.OFF: 0, RepeatMode.ONE: 1, RepeatMode.ALL: 2}
 REPEATMODE_BY_LMS_VALUE = {str(value): mode for mode, value in REPEATMODE_MAP.items()}
 

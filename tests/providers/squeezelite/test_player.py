@@ -1029,7 +1029,7 @@ async def test_play_media_reports_the_new_item_once_it_returns() -> None:
 def _player_with_bridge(*, owns_stream: bool = True) -> tuple[SqueezelitePlayer, MagicMock]:
     """Return a player whose Sendspin bridge has, or does not have, its stream on the player."""
     player, _mass = _player_with_mocked_mass()
-    player.client = MagicMock(player_id="p1")
+    player.client = MagicMock(player_id="p1", forward_play_key=False)
     player.sendspin_bridge = bridge = MagicMock(owns_stream=owns_stream)
     return player, bridge
 
@@ -1439,6 +1439,7 @@ async def test_a_play_from_the_device_that_fails_is_logged() -> None:
     player, mass = _player_with_mocked_mass()
     player._player = MagicMock(player_id="kitchen")
     player._player.name = "Kitchen"
+    player.client = MagicMock(forward_play_key=False)
     player.logger = MagicMock()
     player.sendspin_bridge = None
     mass.players.cmd_play = AsyncMock(side_effect=PlayerUnavailableError("unavailable"))
@@ -1449,6 +1450,26 @@ async def test_a_play_from_the_device_that_fails_is_logged() -> None:
 
     player.logger.warning.assert_called_once()
     assert player.logger.warning.call_args.args[1] == "Kitchen"
+
+
+@pytest.mark.parametrize(
+    ("device_type", "display_enabled", "expected"),
+    [("boom", True, True), ("boom", False, False), ("squeezebox2", True, False)],
+)
+async def test_only_a_boom_with_its_display_enabled_leaves_play_to_the_server(
+    device_type: str, display_enabled: bool, expected: bool
+) -> None:
+    """Without a display or a knob there is no menu, so play keeps working on the device."""
+    player, mass = _player_with_mocked_mass()
+    player.client = MagicMock(device_type=device_type, configure_display=AsyncMock())
+    values = {CONF_ENTRY_DISPLAY.key: display_enabled}
+    mass.config.get_protocol_value.side_effect = lambda _protocol_id, key, default=None: values.get(
+        key, default
+    )
+
+    await player._set_display()
+
+    assert player.client.forward_play_key is expected
 
 
 async def test_the_bridge_is_evaluated_when_the_config_of_the_protocol_is_loaded() -> None:
